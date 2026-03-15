@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Canadian Employment Insurance (EI) Calculator 2025. Estimate your EI benefits, weekly benefit amount, insurable earnings, best weeks, and waiting period for regular, maternity, parental, and sickness claims.">
+    <meta name="keywords" content="EI calculator, Employment Insurance Canada, EI benefits 2025, EI premiums, insurable earnings, best weeks, waiting period, maternity benefits, parental benefits, sickness benefits, Canada EI estimator">
+    <meta name="author" content="DarnOsint">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Canadian EI Calculator 2025 | Free Employment Insurance Benefits Estimator">
+    <meta property="og:description" content="Calculate your Canadian Employment Insurance benefits for 2025. Supports regular, maternity, parental, and sickness EI claims.">
+    <meta property="og:type" content="website">
+    <title>Canadian EI Calculator 2025 | Free Employment Insurance Benefits Estimator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Canadian EI Calculator 2025</h1>
+            <p class="subtitle">Free Employment Insurance Benefits Estimator</p>
+        </header>
+
+        <main>
+            <form id="ei-form" class="calculator-card" autocomplete="off">
+                <h2>Enter Your Information</h2>
+
+                <div class="form-group">
+                    <label for="claim-type">Claim Type</label>
+                    <select id="claim-type">
+                        <option value="regular">Regular Benefits</option>
+                        <option value="maternity">Maternity Benefits</option>
+                        <option value="parental-standard">Parental Benefits (Standard)</option>
+                        <option value="parental-extended">Parental Benefits (Extended)</option>
+                        <option value="sickness">Sickness Benefits</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="weekly-earnings">Weekly Insurable Earnings (Best Weeks) <span class="hint">Gross weekly pay before deductions</span></label>
+                    <div class="input-prefix">
+                        <span class="prefix">$</span>
+                        <input type="number" id="weekly-earnings" min="0" step="0.01" placeholder="e.g. 1000.00" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="region">Economic Region</label>
+                    <select id="region">
+                        <option value="custom">-- Enter Custom Rate --</option>
+                        <optgroup label="Atlantic Canada">
+                            <option value="16.4">Newfoundland & Labrador (16.4%)</option>
+                            <option value="11.2">Prince Edward Island (11.2%)</option>
+                            <option value="10.5">Nova Scotia (10.5%)</option>
+                            <option value="9.8">New Brunswick (9.8%)</option>
+                        </optgroup>
+                        <optgroup label="Quebec">
+                            <option value="5.4">Montreal (5.4%)</option>
+                            <option value="4.8">Quebec City (4.8%)</option>
+                            <option value="7.2">Eastern Quebec (7.2%)</option>
+                            <option value="6.1">Other Quebec Regions (6.1%)</option>
+                        </optgroup>
+                        <optgroup label="Ontario">
+                            <option value="7.2">Toronto (7.2%)</option>
+                            <option value="6.5">Ottawa (6.5%)</option>
+                            <option value="7.8">Hamilton (7.8%)</option>
+                            <option value="8.1">Northern Ontario (8.1%)</option>
+                            <option value="6.9">Other Ontario Regions (6.9%)</option>
+                        </optgroup>
+                        <optgroup label="Prairies">
+                            <option value="5.8">Manitoba (5.8%)</option>
+                            <option value="5.5">Saskatchewan (5.5%)</option>
+                            <option value="6.8">Edmonton (6.8%)</option>
+                            <option value="7.5">Calgary (7.5%)</option>
+                            <option value="7.1">Other Alberta Regions (7.1%)</option>
+                        </optgroup>
+                        <optgroup label="British Columbia">
+                            <option value="5.2">Vancouver (5.2%)</option>
+                            <option value="5.9">Victoria (5.9%)</option>
+                            <option value="6.5">Other BC Regions (6.5%)</option>
+                        </optgroup>
+                        <optgroup label="Territories">
+                            <option value="7.0">Yukon (7.0%)</option>
+                            <option value="7.5">Northwest Territories (7.5%)</option>
+                            <option value="12.0">Nunavut (12.0%)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group" id="custom-rate-group">
+                    <label for="unemployment-rate">Regional Unemployment Rate (%) <span class="hint">Used to determine best weeks and eligibility</span></label>
+                    <div class="input-suffix">
+                        <input type="number" id="unemployment-rate" min="0" max="25" step="0.1" placeholder="e.g. 7.5" required>
+                        <span class="suffix">%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="hours-worked">Insurable Hours in Qualifying Period <span class="hint">Total hours worked in the last 52 weeks</span></label>
+                    <input type="number" id="hours-worked" min="0" step="1" placeholder="e.g. 1820" required>
+                </div>
+
+                <div class="form-group" id="weeks-input-group">
+                    <label for="num-best-weeks">Number of Best Weeks to Enter <span class="hint" id="best-weeks-hint">Will be determined by unemployment rate</span></label>
+                    <input type="number" id="num-best-weeks" min="1" max="22" step="1" readonly>
+                </div>
+
+                <div id="best-weeks-container" class="form-group" style="display:none;">
+                    <label>Enter Gross Earnings for Each Best Week <span class="hint">Your highest-earning weeks</span></label>
+                    <div id="best-weeks-inputs"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Calculate Benefits</button>
+                    <button type="reset" class="btn btn-secondary">Reset</button>
+                </div>
+            </form>
+
+            <div id="results" class="results-card" style="display:none;">
+                <h2>Your EI Benefits Estimate</h2>
+
+                <div id="eligibility-warning" class="warning" style="display:none;">
+                    <strong>Warning:</strong> <span id="warning-text"></span>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-item">
+                        <span class="result-label">Claim Type</span>
+                        <span class="result-value" id="result-claim-type">—</span>
+                    </div>
+                    <div class="result-item highlight-blue">
+                        <span class="result-label">Weekly Benefit Amount</span>
+                        <span class="result-value" id="result-weekly-benefit">—</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Benefit Rate</span>
+                        <span class="result-value" id="result-benefit-rate">—</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Average Weekly Insurable Earnings</span>
+                        <span class="result-value" id="result-avg-earnings">—</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Best Weeks Used</span>
+                        <span class="result-value" id="result-best-weeks">—</span>
+                    </div>
+                    <div class="result-item highlight-green">
+                        <span class="result-label">Maximum Weeks Payable</span>
+                        <span class="result-value" id="result-max-weeks">—</span>
+                    </div>
+                    <div class="result-item highlight-green">
+                        <span class="result-label">Total Estimated Benefits</span>
+                        <span class="result-value" id="result-total-benefits">—</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Waiting Period</span>
+                        <span class="result-value" id="result-waiting-period">—</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">2025 Maximum Insurable Earnings</span>
+                        <span class="result-value" id="result-max-insurable">—</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Annual EI Premium (Employee)</span>
+                        <span class="result-value" id="result-annual-premium">—</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>Important Notes</h3>
+                    <ul>
+                        <li>The <strong>one-week waiting period</strong> applies to all EI claims. No benefits are paid during this week.</li>
+                        <li>Benefits are calculated at <strong>55%</strong> of your average insurable weekly earnings, up to the maximum.</li>
+                        <li>For <strong>regular benefits</strong>, the number of weeks payable (14–45) depends on your hours worked and regional unemployment rate.</li>
+                        <li>This is an <strong>estimate only</strong>. Actual benefits are determined by Service Canada.</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Canadian EI Calculator 2025 &mdash; A free tool by <strong>DarnOsint</strong></p>
+            <p class="muted">This calculator provides estimates only. For official information, visit <a href="https://www.canada.ca/en/services/benefits/ei.html" target="_blank" rel="noopener">Service Canada</a>.</p>
+            <div class="donate-section">
+                <p><strong>Support this free tool:</strong></p>
+                <p class="muted">BTC: <code>bc1pzwa89e05x3ym25729tdduc0t77ktpe2xf24mwlw6ryamx3dz6v9q478eul</code></p>
+                <p class="muted">SOL: <code>DScse4Skd1JpW3sc7RrdMeJdZVkUpXw6X98B28Uv9Gmp</code></p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
